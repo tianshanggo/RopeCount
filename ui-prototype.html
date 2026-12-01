@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RopeCount v2 UI 原型</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f6f8; color: #20242b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  header { max-width: 1360px; margin: 0 auto; padding: 26px 20px 6px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header p { margin: 8px 0 0; font-size: 13px; color: #606873; line-height: 1.6; }
+  .stage { max-width: 1360px; margin: 0 auto; display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; padding: 22px 20px 40px; }
+  .wrap { width: 300px; }
+  .label { text-align: center; font-size: 13px; font-weight: 500; color: #4b5563; margin-bottom: 10px; }
+  .phone { width: 300px; height: 620px; background: #11141a; border: 5px solid #242a35; border-radius: 42px; padding: 9px; box-shadow: 0 12px 28px rgba(20,28,40,.16); }
+  .screen { width: 100%; height: 100%; border-radius: 33px; overflow: hidden; position: relative; background: #fff; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 92px; height: 18px; background: #11141a; border-radius: 0 0 12px 12px; z-index: 5; }
+  .permission { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 26px; }
+  .permission h2 { font-size: 20px; margin: 22px 0 10px; }
+  .permission p { font-size: 13px; color: #667085; line-height: 1.7; margin: 0 0 28px; }
+  .btn { border: 0; border-radius: 22px; padding: 11px 20px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .btn.primary { background: #0f6e56; color: #fff; }
+  .btn.plain { background: #eef2f4; color: #344054; }
+  .camera { height: 100%; background: #1b2532; position: relative; overflow: hidden; }
+  .floor { position: absolute; bottom: 118px; left: 0; right: 0; height: 1px; background: #43536a; }
+  .figure { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); width: 190px; height: 280px; animation: hop .7s ease-in-out infinite alternate; animation-play-state: paused; }
+  .figure.running { animation-play-state: running; }
+  @keyframes hop { from { transform: translate(-50%, -44%); } to { transform: translate(-50%, -54%); } }
+  .hud { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.58); border-radius: 20px; padding: 10px 18px; text-align: center; min-width: 210px; }
+  .hud-num { font-size: 60px; line-height: 1; color: #fff; font-weight: 700; }
+  .hud-meta { font-size: 13px; color: #d6dee8; margin-top: 4px; }
+  .hud-sub { font-size: 12px; color: #fff; margin-top: 4px; }
+  .hud-state { font-size: 12px; color: #9fe1cb; margin-top: 4px; }
+  .hud-warn { font-size: 11px; color: #ffd166; margin-top: 3px; }
+  .controls { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .ctrl { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.32); border-radius: 16px; padding: 6px 9px; font-size: 11px; cursor: pointer; font-family: inherit; }
+  .ctrl.go { background: #35d0ba; color: #08342c; border-color: #35d0ba; font-weight: 600; }
+  .report { height: 100%; padding: 36px 22px 18px; background: #fbfcfd; }
+  .report h2 { font-size: 20px; text-align: center; margin: 6px 0 16px; }
+  .metric { background: #eef4f2; border-radius: 12px; padding: 9px 14px; margin-bottom: 8px; }
+  .metric span { display: block; font-size: 12px; color: #667085; }
+  .metric strong { display: block; font-size: 20px; color: #0f6e56; margin-top: 2px; }
+  .advice { font-size: 12px; color: #475467; background: #fae9d9; border-radius: 10px; padding: 9px 12px; margin-top: 6px; line-height: 1.5; }
+  .report .btn { width: 100%; margin-top: 8px; }
+  .history { height: 100%; padding: 36px 16px 16px; background: #fbfcfd; overflow-y: auto; }
+  .history h2 { font-size: 20px; margin: 4px 0 12px; }
+  .record { background: #fff; border: 1px solid #e4e8ec; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .record .date { font-size: 12px; color: #667085; }
+  .record .main { font-size: 14px; font-weight: 600; margin-top: 3px; }
+  .record .sub { font-size: 11px; color: #667085; margin-top: 3px; }
+  .note { max-width: 1360px; margin: 0 auto; padding: 0 20px 40px; font-size: 12px; color: #7a828e; line-height: 1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RopeCount v2 — UI 原型</h1>
+  <p>新增绳圈数、动作质量、卡路里与历史记录。中间计数页可操作：开始后次数/绳圈/热量同步增长，结束会写入第四屏的历史列表。</p>
+</header>
+
+<div class="stage">
+  <div class="wrap">
+    <div class="label">① 权限与取景</div>
+    <div class="phone"><div class="screen"><div class="notch"></div>
+      <div class="permission">
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="18" width="48" height="34" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="2"/>
+          <circle cx="32" cy="35" r="10" fill="#fff" stroke="#0f6e56" stroke-width="2"/>
+          <path d="M22 18 L27 11 L37 11 L42 18" fill="none" stroke="#0f6e56" stroke-width="2"/>
+        </svg>
+        <h2>需要摄像头权限</h2>
+        <p>固定手机、全身入镜。姿态识别、绳圈判断和历史记录都保存在本机。</p>
+        <button class="btn primary" type="button">授予权限</button>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="label">② 实时计数（可交互）</div>
+    <div class="phone"><div class="screen"><div class="notch"></div>
+      <div class="camera" id="camera">
+        <div class="floor"></div>
+        <svg class="figure" id="figure" viewBox="0 0 190 280" aria-hidden="true">
+          <circle cx="95" cy="34" r="20" fill="#ffd166"/>
+          <path d="M95 56 L95 140" stroke="#35d0ba" stroke-width="5" fill="none"/>
+          <path d="M95 70 L50 110 M95 70 L140 110" stroke="#35d0ba" stroke-width="4" fill="none"/>
+          <path d="M95 140 L60 210 M95 140 L130 210" stroke="#35d0ba" stroke-width="5" fill="none"/>
+          <circle cx="95" cy="140" r="7" fill="#ffd166"/><circle cx="50" cy="110" r="5" fill="#ffd166"/><circle cx="140" cy="110" r="5" fill="#ffd166"/>
+        </svg>
+        <div class="hud">
+          <div class="hud-num" id="count">0</div>
+          <div class="hud-meta">绳圈 <span id="turns">0</span> · <span id="time">00:00</span> · <span id="speed">0</span> 次/分</div>
+          <div class="hud-sub"><span id="kcal">0.0</span> kcal · 动作 <span id="score">100</span> 分</div>
+          <div class="hud-state" id="state">待机 · 目标 100</div>
+          <div class="hud-warn" id="sync">开始后静止 0.5 秒</div>
+        </div>
+        <div class="controls">
+          <button class="ctrl go" id="btnStart" type="button">开始</button>
+          <button class="ctrl" id="btnJump" type="button">跳一下</button>
+          <button class="ctrl" id="btnFinish" type="button">结束</button>
+          <button class="ctrl" id="btnReset" type="button">重置</button>
+          <button class="ctrl" id="btnSkeleton" type="button">隐藏骨架</button>
+          <button class="ctrl" id="btnWeight" type="button">体重 <span id="weight">60</span>kg</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="label">③ 结束报告</div>
+    <div class="phone"><div class="screen"><div class="notch"></div>
+      <div class="report">
+        <h2>训练完成</h2>
+        <div class="metric"><span>跳绳次数 / 绳圈数</span><strong id="rCount">0 / 0</strong></div>
+        <div class="metric"><span>时长 / 平均速度</span><strong id="rTime">00:00 · 0 次/分</strong></div>
+        <div class="metric"><span>消耗热量</span><strong id="rKcal">0.0 kcal</strong></div>
+        <div class="metric"><span>动作质量评分</span><strong id="rScore">100 分</strong></div>
+        <div class="advice" id="rAdvice">节奏和高度都不错，继续保持</div>
+        <button class="btn plain" type="button">查看历史</button>
+        <button class="btn primary" type="button">再来一组</button>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="label">④ 历史记录</div>
+    <div class="phone"><div class="screen"><div class="notch"></div>
+      <div class="history">
+        <h2>历史记录</h2>
+        <div id="historyList">
+          <div class="record"><div class="date">12-01 16:30</div><div class="main">120 次 · 绳圈 118</div><div class="sub">02:05 · 57 次/分 · 25.8 kcal · 动作 94 分</div></div>
+          <div class="record"><div class="date">11-29 19:12</div><div class="main">86 次 · 绳圈 86</div><div class="sub">01:24 · 61 次/分 · 17.4 kcal · 动作 88 分</div></div>
+          <div class="record"><div class="date">11-27 07:45</div><div class="main">200 次 · 绳圈 196</div><div class="sub">03:18 · 61 次/分 · 40.2 kcal · 动作 91 分</div></div>
+        </div>
+        <button class="btn plain" type="button" id="btnClear" style="width:100%;margin-top:8px;">清空记录</button>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="note">原型对应工程：PermissionScreen / RopeCountScreen / 报告弹窗 / HistoryScreen。绳圈来自 RopeTurnDetector，动作评分来自 FormAnalyzer，热量来自 CalorieCalculator，历史由 DataStoreHistoryRepository 保存。</div>
+
+<script>
+  var count = 0, turns = 0, elapsed = 0, kcal = 0, weight = 60, running = false, timer = null;
+  var byId = function (id) { return document.getElementById(id); };
+  function fmt(s) { var v = Math.floor(s); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); }
+  function met() { var speed = count / Math.max(elapsed, 0.01) * 60; return speed < 80 ? 9 : (speed <= 120 ? 11.8 : 14); }
+  function render() {
+    byId('count').textContent = count;
+    byId('turns').textContent = turns;
+    byId('time').textContent = fmt(elapsed);
+    var speed = elapsed > 0 ? Math.round(count * 60 / elapsed) : 0;
+    byId('speed').textContent = speed;
+    byId('kcal').textContent = kcal.toFixed(1);
+    byId('state').textContent = running ? '着地 · 识别中' : (count > 0 ? '已暂停 · 目标 100' : '待机 · 目标 100');
+    byId('sync').textContent = count === 0 ? '开始后静止 0.5 秒' : (Math.abs(turns - count) <= 2 ? '绳圈与跳跃同步良好' : '绳圈与跳跃不同步，检查手腕动作');
+  }
+  function pause() {
+    running = false;
+    byId('figure').classList.remove('running');
+    byId('btnStart').textContent = count > 0 ? '继续' : '开始';
+    if (timer) { clearInterval(timer); timer = null; }
+    render();
+  }
+  byId('btnStart').addEventListener('click', function () {
+    if (running) { pause(); return; }
+    running = true;
+    byId('figure').classList.add('running');
+    byId('btnStart').textContent = '暂停';
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      elapsed += 0.35; count += 1; if (Math.random() > 0.12) turns += 1;
+      kcal += met() * 3.5 * weight / 200 / 60 * 0.35;
+      render();
+    }, 350);
+    render();
+  });
+  byId('btnJump').addEventListener('click', function () { count += 1; turns += 1; render(); });
+  byId('btnFinish').addEventListener('click', function () {
+    pause();
+    var speed = elapsed > 0 ? Math.round(count * 60 / elapsed) : 0;
+    byId('rCount').textContent = count + ' / ' + turns;
+    byId('rTime').textContent = fmt(elapsed) + ' · ' + speed + ' 次/分';
+    byId('rKcal').textContent = kcal.toFixed(1) + ' kcal';
+    var record = document.createElement('div');
+    record.className = 'record';
+    var now = new Date();
+    var date = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    record.innerHTML = '<div class="date">' + date + '</div><div class="main">' + count + ' 次 · 绳圈 ' + turns + '</div><div class="sub">' + fmt(elapsed) + ' · ' + speed + ' 次/分 · ' + kcal.toFixed(1) + ' kcal · 动作 92 分</div>';
+    byId('historyList').insertBefore(record, byId('historyList').firstChild);
+  });
+  byId('btnReset').addEventListener('click', function () { pause(); count = 0; turns = 0; elapsed = 0; kcal = 0; render(); });
+  byId('btnSkeleton').addEventListener('click', function (e) {
+    var figure = byId('figure');
+    var hidden = figure.style.display === 'none';
+    figure.style.display = hidden ? '' : 'none';
+    e.target.textContent = hidden ? '隐藏骨架' : '显示骨架';
+  });
+  byId('btnWeight').addEventListener('click', function () { weight = weight >= 100 ? 50 : weight + 10; byId('weight').textContent = weight; });
+  byId('btnClear').addEventListener('click', function () { byId('historyList').innerHTML = ''; });
+  render();
+</script>
+</body>
+</html>

@@ -26,10 +26,8 @@ fun CameraPreview(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    // lensFacing 作为 key：切换镜头时重建 controller，走下面的解绑/重绑流程
-    val controller = remember(analyzer, context, lensFacing) {
-        // 前置预览默认镜像，后置不镜像；与 PoseFrame.mirrored / 骨架叠加保持一致
-        analyzer.mirrored = lensFacing == CameraSelector.LENS_FACING_FRONT
+    // controller 只创建一次；切换镜头走下面的 setCameraSelector，避免重建 controller 带来的绑定时序问题
+    val controller = remember(analyzer, context) {
         LifecycleCameraController(context).apply {
             setCameraSelector(CameraSelector.Builder().requireLensFacing(lensFacing).build())
             setImageAnalysisAnalyzer(ContextCompat.getMainExecutor(context), analyzer)
@@ -37,8 +35,6 @@ fun CameraPreview(
     }
 
     AndroidView(
-        // key 变化时重建 PreviewView，确保挂上新的 controller
-        key = lensFacing,
         factory = { ctx: Context ->
             PreviewView(ctx).apply {
                 implementationMode = PreviewView.ImplementationMode.COMPATIBLE
@@ -49,8 +45,18 @@ fun CameraPreview(
         modifier = modifier
     )
 
-    DisposableEffect(lifecycleOwner, controller) {
+    DisposableEffect(lifecycleOwner) {
         controller.bindToLifecycle(lifecycleOwner)
         onDispose { controller.unbind() }
+    }
+
+    // 镜头方向变化：CameraController.setCameraSelector 内部会用新镜头重新绑定所有 use case
+    DisposableEffect(lensFacing) {
+        // 前置预览镜像、后置不镜像，与 PoseFrame.mirrored / 骨架叠加保持一致
+        analyzer.mirrored = lensFacing == CameraSelector.LENS_FACING_FRONT
+        controller.setCameraSelector(
+            CameraSelector.Builder().requireLensFacing(lensFacing).build()
+        )
+        onDispose { }
     }
 }

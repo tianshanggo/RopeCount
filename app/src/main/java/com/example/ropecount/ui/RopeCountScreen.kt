@@ -1,6 +1,7 @@
 package com.example.ropecount.ui
 
 import android.Manifest
+import androidx.camera.core.CameraSelector
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -79,7 +80,11 @@ private fun TrainingScreen(vm: MainViewModel, ui: UiState) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        CameraPreview(analyzer, Modifier.fillMaxSize())
+        CameraPreview(
+            analyzer,
+            lensFacing = if (ui.frontCamera) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK,
+            modifier = Modifier.fillMaxSize()
+        )
         if (ui.showSkeleton) {
             PoseOverlay(ui.lastPose, Modifier.fillMaxSize())
         }
@@ -119,6 +124,9 @@ private fun TrainingScreen(vm: MainViewModel, ui: UiState) {
             Button(onClick = { vm.reset() }) { Text("重置") }
             Button(onClick = { vm.toggleSkeleton() }) {
                 Text(if (ui.showSkeleton) "隐藏骨架" else "显示骨架")
+            }
+            Button(onClick = { vm.toggleCamera() }) {
+                Text(if (ui.frontCamera) "翻转·前" else "翻转·后")
             }
             Button(onClick = { vm.setScreen(UiState.Screen.HISTORY) }) { Text("历史") }
             Button(onClick = { vm.setWeight(ui.weightKg - 5) }) { Text("体重 -") }

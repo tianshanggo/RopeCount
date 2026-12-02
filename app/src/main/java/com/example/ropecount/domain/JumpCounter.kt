@@ -54,6 +54,16 @@ class JumpCounter(private val cfg: Config = Config()) {
         count = 0
     }
 
+    /**
+     * 画面取景突变（如翻转前后置镜头）后重新校准基线，但保留已计数值。
+     * 接下来的校准帧会重新收敛 baseline，避免旧构图下的基线把新画面误判成一次跳跃。
+     */
+    fun recalibrate() {
+        phase = Phase.CALIBRATING
+        calibrationLeft = cfg.calibrationFrames
+        peakY = Float.MAX_VALUE
+    }
+
     /** 每收到一帧（约 30 FPS）调用一次。bodyY 为 null 或 visible=false 表示该帧姿态无效。 */
     fun onFrame(nowMs: Long, bodyY: Float?, visible: Boolean): Result {
         if (bodyY == null || !visible || !bodyY.isFinite()) {

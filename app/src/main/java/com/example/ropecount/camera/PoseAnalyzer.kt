@@ -106,6 +106,10 @@ class PoseAnalyzer(
     private val onFrame: (PoseFrame) -> Unit
 ) : ImageAnalysis.Analyzer {
 
+    /** 当前预览是否镜像（前置 true / 后置 false），供骨架叠加对齐。相机线程读、UI 线程写。 */
+    @Volatile
+    var mirrored: Boolean = true
+
     private val detector: PoseDetector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
             .setDetectorMode(PoseDetectorOptionsBase.STREAM_MODE)
@@ -138,7 +142,7 @@ class PoseAnalyzer(
                             likelihood = lm.inFrameLikelihood
                         )
                     }
-                    onFrame(PoseFrame(points, width, height))
+                    onFrame(PoseFrame(points, width, height, mirrored))
                 }
                 .addOnFailureListener { /* 单帧推理失败直接丢弃，不中断计数 */ }
                 .addOnCompleteListener {

@@ -30,6 +30,7 @@ data class UiState(
     val phase: Phase = Phase.IDLE,
     val baseline: Float = 0f,
     val showSkeleton: Boolean = true,
+    val frontCamera: Boolean = true,
     val lastPose: PoseFrame? = null,
     val finished: Boolean = false,
     val calories: Double = 0.0,
@@ -187,6 +188,7 @@ class MainViewModel(private val repository: HistoryRepository) : ViewModel() {
         _ui.value = UiState(
             target = _ui.value.target,
             showSkeleton = _ui.value.showSkeleton,
+            frontCamera = _ui.value.frontCamera,
             weightKg = _ui.value.weightKg,
             history = _ui.value.history,
             screen = _ui.value.screen
@@ -203,6 +205,12 @@ class MainViewModel(private val repository: HistoryRepository) : ViewModel() {
 
     fun toggleSkeleton() {
         _ui.update { it.copy(showSkeleton = !it.showSkeleton) }
+    }
+
+    fun toggleCamera() {
+        // 取景突变后重新校准基线，但不清空成绩
+        counter.recalibrate()
+        _ui.update { it.copy(frontCamera = !it.frontCamera) }
     }
 
     fun setScreen(screen: UiState.Screen) {

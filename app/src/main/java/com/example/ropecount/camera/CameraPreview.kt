@@ -23,7 +23,7 @@ fun CameraPreview(
     val lifecycleOwner = LocalLifecycleOwner.current
     val controller = remember(analyzer, context) {
         LifecycleCameraController(context).apply {
-            setLensFacing(CameraSelector.LENS_FACING_FRONT)
+            setCameraSelector(CameraSelector.Builder().requireLensFacing(CameraSelector.LENS_FACING_FRONT).build())
             setImageAnalysisAnalyzer(ContextCompat.getMainExecutor(context), analyzer)
         }
     }

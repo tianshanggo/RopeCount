@@ -6,7 +6,8 @@ import androidx.camera.core.ImageProxy
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseDetector
-import com.google.mlkit.vision.pose.PoseDetectorOptions
+import com.google.mlkit.vision.pose.PoseDetectorOptionsBase
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.example.ropecount.domain.Point
 import java.util.concurrent.atomic.AtomicBoolean
@@ -107,7 +108,7 @@ class PoseAnalyzer(
 
     private val detector: PoseDetector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
-            .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
+            .setDetectorMode(PoseDetectorOptionsBase.STREAM_MODE)
             .build()
     )
 
